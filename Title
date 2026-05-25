@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>解密游戏</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: repeating-linear-gradient(
+                90deg,
+                #e6f2ff 0px,
+                #e6f2ff 40px,
+                #ffffff 40px,
+                #ffffff 80px
+            );
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            font-family: "楷体", "KaiTi", "STKaiti", serif;
+        }
+
+        h1 {
+            color: #003366;
+            font-size: 4rem;
+            letter-spacing: 0.3em;
+            margin-bottom: 3rem;
+            text-shadow: 0 0 20px rgba(0, 51, 102, 0.3);
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 2rem;
+        }
+
+        .btn {
+            width: 120px;
+            height: 50px;
+            background: #ffffff;
+            color: #003366;
+            font-size: 1.4rem;
+            font-family: "楷体", "KaiTi", "STKaiti", serif;
+            border: 2px solid #7ec8f8;
+            border-radius: 6px;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: 0.3s;
+            box-shadow: 0 0 12px rgba(126, 200, 248, 0.3);
+        }
+
+        .btn:hover {
+            background: #e6f4ff;
+            border-color: #4db8f0;
+            box-shadow: 0 0 20px rgba(126, 200, 248, 0.6);
+            transform: scale(1.05);
+        }
+
+        /* 左下角问号小方框 */
+        .help-btn {
+            position: fixed;
+            bottom: 24px;
+            left: 28px;
+            width: 40px;
+            height: 40px;
+            background: #ffffff;
+            color: #003366;
+            font-size: 1.3rem;
+            font-weight: bold;
+            font-family: "楷体", "KaiTi", "STKaiti", serif;
+            border: 2px solid #7ec8f8;
+            border-radius: 8px;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: 0.3s;
+            box-shadow: 0 0 10px rgba(126, 200, 248, 0.25);
+            z-index: 5;
+        }
+
+        .help-btn:hover {
+            background: #e6f4ff;
+            border-color: #4db8f0;
+            box-shadow: 0 0 18px rgba(126, 200, 248, 0.5);
+            transform: scale(1.08);
+        }
+
+        .overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            justify-content: center;
+            align-items: center;
+            z-index: 10;
+        }
+
+        .overlay.show {
+            display: flex;
+        }
+
+        .popup {
+            background: #ffffff;
+            border: 2px solid #7ec8f8;
+            border-radius: 10px;
+            padding: 2rem 2.5rem;
+            max-width: 460px;
+            text-align: center;
+            box-shadow: 0 0 30px rgba(126, 200, 248, 0.4);
+            animation: fadeIn 0.3s;
+            max-height: 70vh;
+            overflow-y: auto;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.9); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .popup h2 {
+            color: #003366;
+            font-size: 1.8rem;
+            margin-bottom: 1rem;
+            border-bottom: 1px dashed #7ec8f8;
+            padding-bottom: 0.5rem;
+        }
+
+        .popup .section-title {
+            color: #003366;
+            font-weight: bold;
+            font-size: 1.2rem;
+            margin-top: 0.8rem;
+            margin-bottom: 0.3rem;
+        }
+
+        .popup p {
+            color: #003366;
+            font-size: 1.1rem;
+            line-height: 2;
+            text-align: left;
+        }
+
+        .popup .close-btn {
+            margin-top: 1.5rem;
+            width: 80px;
+            height: 40px;
+            background: #003366;
+            color: white;
+            font-size: 1.1rem;
+            font-family: "楷体", "KaiTi", "STKaiti", serif;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .popup .close-btn:hover {
+            background: #001f4d;
+        }
+
+        /* 帮助弹窗纯文本样式 */
+        .help-text {
+            color: #003366;
+            font-size: 1.05rem;
+            line-height: 2;
+            text-align: left;
+            padding: 0.5rem 0;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>幕海私立医院</h1>
+    <div class="btn-group">
+        <div class="btn" onclick="openPopup()">背景</div>
+        <div class="btn" onclick="startGame()">开始游戏</div>
+    </div>
+
+    <!-- 左下角问号 -->
+    <div class="help-btn" onclick="openHelpPopup()" title="帮助">？</div>
+
+    <!-- 背景弹窗 -->
+    <div class="overlay" id="overlay">
+        <div class="popup">
+            <h2>📜 背景</h2>
+            <p><span class="section-title">【故事背景】</span><br>几天前你昏迷入院。今天，你终于苏醒，却发现自己失去了记忆。医生依旧认为你符合出院条件。看着他身上<strong>幕海私立医院</strong>的胸牌，你心里一阵恍惚。回到家后，你看到桌子上摆放的电脑，大脑一阵刺痛。你不受控制的打开电脑，或许，这是你恢复记忆的关键……</p>
+            <p><span class="section-title">【游戏目标】</span><br>找回记忆，探寻真相。</p>
+            <button class="close-btn" onclick="closePopup()">知道了</button>
+        </div>
+    </div>
+
+    <!-- 帮助弹窗 -->
+    <div class="overlay" id="helpOverlay">
+        <div class="popup">
+            <div class="help-text">
+               <strong>温馨提示： </strong>本游戏可能有微量恐怖元素，无音效无跳脸惊吓，大家可以放心游玩～搜索栏有历史记录功能，搜索过的关键词会留下记录，点击即可直接跳转，不需要二次搜索。游玩过程建议搭配笔记使用，体验更佳。注意留意关键词，多多搜索。或许，可以先试着搜搜医院的名字？
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function openPopup() {
+            document.getElementById("overlay").classList.add("show");
+        }
+
+        function closePopup() {
+            document.getElementById("overlay").classList.remove("show");
+        }
+
+        function openHelpPopup() {
+            document.getElementById("helpOverlay").classList.add("show");
+        }
+
+        function closeHelpPopup() {
+            document.getElementById("helpOverlay").classList.remove("show");
+        }
+
+        function startGame() {
+            window.location.href = "ComputerDesktop.html";
+        }
+
+        document.getElementById("overlay").addEventListener("click", function(e) {
+            if (e.target === this) {
+                closePopup();
+            }
+        });
+
+        document.getElementById("helpOverlay").addEventListener("click", function(e) {
+            if (e.target === this) {
+                closeHelpPopup();
+            }
+        });
+    </script>
+
+</body>
+</html>
